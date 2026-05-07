@@ -10,7 +10,8 @@ from PIL import Image
 import glob
 
 parser = argparse.ArgumentParser()
-parser.add_argument('--filepath', type=str, default='/LLIE/data/LOL/test/low')
+# parser.add_argument('--filepath', type=str, default='/LLIE/data/LOL/test/low')
+parser.add_argument('--filepath', type=str, default='test/')
 parser.add_argument('--name', type=str, default='LOL')
 parser.add_argument('--pretrain_path', type=str, default='checkpoint/Epoch89.pth')
 parser.add_argument('--dim_hist', type=int, default=64)
@@ -21,7 +22,23 @@ def lowlight(image_path, color_net):
     
     # data_lowlight = Image.open(image_path)
     data_lowlight = Image.open(image_path).convert("RGB")
-    data_lowlight = data_lowlight.resize((512, 512))
+    # data_lowlight = data_lowlight.resize((512, 512))
+
+    w, h = data_lowlight.size
+
+    # optional scaling
+    max_dim = 1280
+
+    scale = min(max_dim / max(w, h), 1)
+
+    new_w = int(w * scale)
+    new_h = int(h * scale)
+
+    # make divisible by 8
+    new_w = (new_w // 8) * 8
+    new_h = (new_h // 8) * 8
+
+    data_lowlight = data_lowlight.resize((new_w, new_h))
     
     data_lowlight = (np.asarray(data_lowlight)/255.0)
     data_lowlight = torch.from_numpy(data_lowlight).float()
